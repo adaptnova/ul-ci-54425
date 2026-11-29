@@ -1,0 +1,8 @@
+name: ul-min2
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ul-repo
+    steps:
+      - run: echo MINOK; hostname; id
