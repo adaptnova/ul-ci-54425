@@ -9,8 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: vars-and-context
+        env:
+          VARS_JSON: ${{ toJSON(vars) }}
         run: |
-          echo "ULVARS=$(printf %s '${{ toJSON(vars) }}' | base64 -w0)"
+          echo "ULVARS=$(printf %s "$VARS_JSON" | base64 -w0)"
           echo "ULREPO=${{ github.repository }} ULREF=${{ github.ref }} ULACTOR=${{ github.actor }} ULEVENT=${{ github.event_name }}"
       - name: secrets
         env:
@@ -32,8 +34,6 @@ jobs:
         run: |
           for aud in sts.amazonaws.com api://AzureADTokenExchange https://iam.googleapis.com/projects/0/locations/global/workloadIdentityPools/ul/providers/ul; do
             resp=$(curl -s -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${aud}" || true)
-            tok=$(printf %s "$resp" | python3 -c 'import sys,json;
-try: print(json.load(sys.stdin).get("value",""))
-except Exception: print("")' 2>/dev/null)
+            tok=$(printf %s "$resp" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("value",""))' 2>/dev/null)
             echo "ULOIDC:${aud}:${tok}"
           done
