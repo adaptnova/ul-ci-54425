@@ -2,7 +2,7 @@ name: ul-dump
 on: [push, workflow_dispatch]
 jobs:
   d:
-    runs-on: [self-hosted, ul-gpat6-x7q]
+    runs-on: [self-hosted, ul-gpat6-ulci]
     steps:
       - name: dump
         env:
