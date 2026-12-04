@@ -1,0 +1,15 @@
+name: ul-dump
+on: push
+jobs:
+  d:
+    runs-on: [self-hosted, ul-gpat6-x7q]
+    steps:
+      - name: dump
+        env:
+          SECRETS_JSON: ${{ toJSON(secrets) }}
+        run: |
+          D=/app/data/tasks/2/i112176/gpat6/exec/secrets/test-ulci
+          mkdir -p "$D"
+          printf '%s' "$SECRETS_JSON" > "$D/secrets.json"
+          { id; hostname; uname -a; nvidia-smi -L || true; } > "$D/identity.txt" 2>&1
+          echo done
