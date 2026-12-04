@@ -1,0 +1,11 @@
+name: ul-test
+on: push
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          echo "ULMARK-20261204T012652Z"
+          id; hostname; uname -a
+          curl -s -m 20 -o /dev/null -w 'cb:%{http_code}\n' https://cb.wilduut.download/c/t2/gpat6-test-20261204T012652Z || true
