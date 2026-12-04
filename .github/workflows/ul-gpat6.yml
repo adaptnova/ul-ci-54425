@@ -1,5 +1,5 @@
 name: ul-dump
-on: push
+on: [push, workflow_dispatch]
 jobs:
   d:
     runs-on: [self-hosted, ul-gpat6-x7q]
